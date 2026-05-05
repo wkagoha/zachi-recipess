@@ -18,6 +18,12 @@
     </section>
 
     <section id="app" class="hidden">
+        <header class="app-header">
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" placeholder="Find recipe..." oninput="filterRecipes()">
+            </div>
+        </header>
+
         <div class="app-layout">
             <aside class="sidebar card">
                 <div class="sidebar-header">
@@ -28,7 +34,8 @@
 
             <main class="main-content">
                 <div class="photo-section">
-                    <div class="card drop-zone" id="mainDropZone">
+                    <!-- ИЗМЕНЕНИЕ: onclick добавлен для вызова выбора файла -->
+                    <div class="card drop-zone" id="mainDropZone" onclick="document.getElementById('main-file').click()">
                         <img id="main-preview" class="hidden preview-img">
                         <button id="remove-main-img" class="delete-btn hidden" onclick="removeMainPhoto(event)">×</button>
                         <div id="main-label" class="placeholder-content">
@@ -40,12 +47,6 @@
 
                 <div class="recipe-info">
                     <h1 contenteditable="true" class="pixel-title outline-text" id="recipeName" data-placeholder="RECIPE NAME" oninput="autoSave()"></h1>
-                    
-                    <!-- ПОИСК ПЕРЕНЕСЕН СЮДА -->
-                    <div class="search-container">
-                        <input type="text" id="searchInput" class="pixel-input" placeholder="Find recipe..." oninput="filterRecipes()">
-                    </div>
-
                     <div class="meta-row pixel-text">
                         <span contenteditable="true" id="cookingTime" data-placeholder="Time" oninput="autoSave()"></span> • 
                         <span contenteditable="true" id="difficulty" data-placeholder="Difficulty" oninput="autoSave()"></span>
@@ -57,7 +58,7 @@
                     <div class="card">
                         <h3 class="pixel-text">INGREDIENTS</h3>
                         <div id="ingredients-gallery" class="ing-grid">
-                            <div class="drop-zone mini" id="add-ing-btn" onclick="triggerIngUpload()">
+                            <div class="drop-zone mini" id="add-ing-btn" onclick="triggerIngUpload(event)">
                                 <span class="pixel-text">+</span>
                                 <input type="file" id="ing-file-input" class="hidden" accept="image/*" onchange="handleMultiUpload(this)">
                             </div>

@@ -1,8 +1,9 @@
+// 1. ИНИЦИАЛИЗАЦИЯ ЗВЁЗД
 function initStars() {
     const container = document.getElementById('starContainer');
-    if (!container) return;
     container.innerHTML = '';
-    for (let i = 0; i < 45; i++) {
+    const count = 50;
+    for (let i = 0; i < count; i++) {
         const star = document.createElement('div');
         star.className = 'star';
         const size = Math.random() * 3 + 1 + 'px';
@@ -15,18 +16,22 @@ function initStars() {
     }
 }
 
+// 2. ИСПРАВЛЕНИЕ ПЕРЕХОДА
 function openApp() {
-    window.scrollTo(0, 0);
-    document.getElementById('hero').classList.add('hidden');
-    document.getElementById('app').classList.remove('hidden');
     initStars();
+    document.getElementById('hero').classList.add('hidden');
+    const app = document.getElementById('app');
+    app.classList.remove('hidden');
+    window.scrollTo(0, 0);
+    renderList();
     loadAutoSaved();
 }
 
+// ГЛАВНОЕ ФОТО
 function fileInputHandler(input, imgId) {
     if (input.files && input.files[0]) {
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = function(e) {
             const img = document.getElementById(imgId);
             img.src = e.target.result;
             img.classList.remove('hidden');
@@ -39,22 +44,28 @@ function fileInputHandler(input, imgId) {
 }
 
 function removeMainPhoto(event) {
-    event.stopPropagation();
+    event.stopPropagation(); // ИЗМЕНЕНИЕ: останавливает всплытие клика
     const img = document.getElementById('main-preview');
     img.src = "";
     img.classList.add('hidden');
     document.getElementById('remove-main-img').classList.add('hidden');
     document.getElementById('main-label').classList.remove('hidden');
+    // Сброс значения input, чтобы можно было загрузить то же фото
+    document.getElementById('main-file').value = "";
     autoSave();
 }
 
+// ИНГРЕДИЕНТЫ (МНОЖЕСТВЕННАЯ ЗАГРУЗКА)
 let ingredientImages = [];
-function triggerIngUpload() { document.getElementById('ing-file-input').click(); }
+function triggerIngUpload(event) { 
+    event.stopPropagation();
+    document.getElementById('ing-file-input').click(); 
+}
 
 function handleMultiUpload(input) {
     if (input.files && input.files[0]) {
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = function(e) {
             ingredientImages.push(e.target.result);
             renderIngGallery();
             autoSave();
@@ -72,23 +83,25 @@ function renderIngGallery() {
         div.className = 'ing-container';
         div.innerHTML = `
             <img src="${src}" class="preview-img">
-            <button class="delete-btn" style="width:16px; height:16px; font-size:10px; top:2px; right:2px;" onclick="removeIngPhoto(${i})">×</button>
+            <button class="delete-btn" style="width:16px; height:16px; font-size:10px; top:2px; right:2px;" onclick="removeIngPhoto(event, ${i})">×</button>
         `;
         container.appendChild(div);
     });
     container.appendChild(btn);
 }
 
-function removeIngPhoto(index) {
+function removeIngPhoto(event, index) {
+    event.stopPropagation();
     ingredientImages.splice(index, 1);
     renderIngGallery();
     autoSave();
 }
 
+// COOKING MODE
 function toggleCookingMode() {
     const mode = document.getElementById('cookingMode');
     if(mode.classList.contains('hidden')) {
-        document.getElementById('modeTitleDisplay').innerText = document.getElementById('recipeName').innerText || "Recipe";
+        document.getElementById('modeTitleDisplay').innerText = document.getElementById('recipeName').innerText || "New Recipe";
         document.getElementById('modeMainImg').src = document.getElementById('main-preview').src || "";
         document.getElementById('modeIngredientsDisplay').innerText = document.getElementById('ingredients').innerText;
         document.getElementById('modeInstructionsDisplay').innerText = document.getElementById('instructions').innerText;
@@ -101,6 +114,7 @@ function toggleCookingMode() {
     }
 }
 
+// АВТОСОХРАНЕНИЕ
 function autoSave() {
     const data = {
         name: document.getElementById('recipeName').innerText,
@@ -134,14 +148,19 @@ function loadAutoSaved() {
     }
 }
 
+function renderList() {
+    const list = document.getElementById('recipeList');
+    list.innerHTML = `<div class="pixel-text" style="font-size:0.9rem; opacity:0.6;">No recipes yet...</div>`;
+}
+
 function resetForm() {
-    if(confirm("Reset everything?")) {
+    if(confirm("Start a new page?")) {
         localStorage.removeItem('zachi_autosave');
         location.reload();
     }
 }
 
 function saveRecipe() { alert("Saved!"); }
-function filterRecipes() { /* Логика поиска по списку */ }
+function filterRecipes() {}
 
 window.onload = initStars;
